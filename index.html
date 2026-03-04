@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THUNDER LEAGUE - 13 TEAMS SUPER STORM</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Oswald:wght@700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --primary: #00d2ff; 
+  --accent: #ffee00;
+  --row-bg: rgba(255,255,255,0.03);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: #01040f;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+  font-family:'Inter',sans-serif;
+  color:white;
+  overflow:hidden;
+  position:relative;
+}
+
+/* เอฟเฟกต์ฉากหลัง */
+.storm-bg {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 10%, #0f2a4d 0%, #01040f 90%);
+  z-index: -5;
+}
+
+/* ฉากสั่นแบบรัว (Shake) */
+body.shake .container {
+  animation: extremeShake 0.1s iherit;
+}
+
+@keyframes extremeShake {
+  0% { transform: translate(0,0); }
+  25% { transform: translate(-3px, 2px); }
+  50% { transform: translate(3px, -2px); }
+  75% { transform: translate(-2px, -3px); }
+  100% { transform: translate(2px, 3px); }
+}
+
+/* Flash จอขาว */
+.flash {
+  position:fixed; inset:0; background:white; opacity:0; pointer-events:none; z-index:50;
+}
+.flash.active { animation: flashFast 0.2s ease-out; }
+@keyframes flashFast { 0% {opacity:0;} 20% {opacity:0.6;} 100% {opacity:0;} }
+
+/* Lightning SVG */
+.lightning-container {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1;
+}
+.bolt-main {
+  fill: none; stroke: #fff; stroke-width: 4;
+  filter: drop-shadow(0 0 12px var(--primary)) drop-shadow(0 0 20px #fff);
+}
+.bolt-branch {
+  fill: none; stroke: rgba(0, 210, 255, 0.9); stroke-width: 2;
+}
+
+/* Container */
+.container {
+  width: 95vw;
+  max-width: 450px;
+  height: 85vh;
+  background: rgba(4, 8, 24, 0.9);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(0, 210, 255, 0.3);
+  display: flex;
+  flex-direction: column;
+  padding: 15px;
+  box-shadow: 0 0 60px rgba(0, 210, 255, 0.15);
+  border-radius: 12px;
+  position: relative;
+}
+
+header { text-align: center; margin-bottom: 5px; }
+
+/* ⚡ Logo Effect - Pulse based on Strike */
+.logo-box {
+  position: relative;
+  display: inline-block;
+  transition: 0.1s;
+}
+.logo-box img {
+  width: 90px;
+  filter: drop-shadow(0 0 15px var(--primary));
+  transition: 0.1s;
+}
+body.shake .logo-box img {
+  transform: scale(1.15);
+  filter: brightness(2) drop-shadow(0 0 35px var(--accent));
+}
+
+h1 {
+  font-family: 'Oswald', sans-serif;
+  font-size: 1rem;
+  color: var(--accent);
+  letter-spacing: 4px;
+  text-shadow: 0 0 10px rgba(255, 238, 0, 0.5);
+}
+
+/* Table Scroll */
+.table-scroll {
+  flex-grow: 1;
+  overflow-y: auto;
+  margin-top: 10px;
+  padding-right: 5px;
+}
+.table-scroll::-webkit-scrollbar { width: 4px; }
+.table-scroll::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; }
+
+table { width: 100%; border-collapse: separate; border-spacing: 0 5px; }
+thead th {
+  position: sticky; top: 0; background: #040818;
+  padding: 10px 4px; color: var(--primary); font-size: 0.7rem;
+  border-bottom: 2px solid var(--primary);
+  z-index: 10;
+}
+td { padding: 12px 5px; text-align: center; font-size: 0.85rem; }
+.team-name { text-align: left; font-weight: 700; padding-left: 10px; }
+.pos { font-weight: 900; color: var(--primary); }
+
+tbody tr { background: var(--row-bg); transition: 0.2s; border-radius: 4px; }
+tbody tr:nth-child(1) { 
+  background: linear-gradient(90deg, rgba(255, 238, 0, 0.2), transparent);
+  box-shadow: inset 0 0 10px rgba(255, 238, 0, 0.1);
+}
+tbody tr:nth-child(1) .pos, tbody tr:nth-child(1) .team-name { color: var(--accent); }
+
+.footer { padding-top: 15px; text-align: center; }
+.btn-reset {
+  background: none; border: 1px solid rgba(0, 210, 255, 0.3);
+  color: rgba(0, 210, 255, 0.5); padding: 5px 15px; font-size: 0.65rem;
+  border-radius: 20px; cursor: pointer; transition: 0.3s;
+}
+.btn-reset:hover { background: rgba(0, 210, 255, 0.1); color: #fff; }
+
+</style>
+</head>
+
+<body>
+
+<div class="storm-bg"></div>
+<div class="flash" id="flash"></div>
+<svg class="lightning-container" id="lightning-svg"></svg>
+
+<div class="container">
+  <header>
+    <div class="logo-box">
+      <img src="t1.png" alt="LOGO" id="main-logo">
+    </div>
+    <h1>THUNDER STANDINGS</h1>
+  </header>
+
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th style="text-align:left;padding-left:10px;">TEAM</th>
+          <th>P</th>
+          <th>GD</th>
+          <th>PTS</th>
+        </tr>
+      </thead>
+      <tbody id="table-body"></tbody>
+    </table>
+  </div>
+
+  <div class="footer">
+    <button class="btn-reset" onclick="resetData()">RESET DATABASE</button>
+  </div>
+</div>
+
+<script>
+const defaultTeams=[
+  "Thunder City","Storm United","Lightning FC","Cloud FC",
+  "Rainy Rovers","Windy Town","Flash Stars","Bolt Academy",
+  "Ocean Blue","Dark Night","Golden Sun","Fire Wings","Iron Gate"
+];
+
+function init(){
+  const saved = localStorage.getItem('thunder_league_13_v3');
+  let data = saved ? JSON.parse(saved) : 
+    defaultTeams.map(name => ({name, p: 0, gd: 0, pts: 0}));
+  render(data);
+}
+
+function render(data){
+  const tbody = document.getElementById('table-body');
+  tbody.innerHTML = '';
+  data.forEach((item, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="pos">${i+1}</td>
+      <td class="team-name" contenteditable="true" onblur="updateData()">${item.name}</td>
+      <td contenteditable="true" onblur="updateData()">${item.p}</td>
+      <td contenteditable="true" onblur="updateData()">${item.gd}</td>
+      <td style="font-weight:800;color:var(--primary);" contenteditable="true" onblur="updateData()">${item.pts}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function updateData(){
+  const rows = document.querySelectorAll('#table-body tr');
+  let data = [];
+  rows.forEach(row => {
+    const cells = row.querySelectorAll('td');
+    data.push({
+      name: cells[1].innerText,
+      p: parseInt(cells[2].innerText) || 0,
+      gd: parseInt(cells[3].innerText) || 0,
+      pts: parseInt(cells[4].innerText) || 0
+    });
+  });
+  data.sort((a,b) => (b.pts - a.pts) || (b.gd - a.gd));
+  localStorage.setItem('thunder_league_13_v3', JSON.stringify(data));
+  render(data);
+}
+
+/* ⚡ SUPER FAST SVG BRANCHING SYSTEM */
+function createStrike() {
+  const svg = document.getElementById('lightning-svg');
+  const flash = document.getElementById('flash');
+  
+  // สร้างสายฟ้า
+  const startX = Math.random() * window.innerWidth;
+  const pathData = generateComplexPath(startX, 0, window.innerHeight);
+
+  const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  
+  // Main Bolt
+  const mainLine = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+  mainLine.setAttribute("points", pathData.main);
+  mainLine.setAttribute("class", "bolt-main");
+  g.appendChild(mainLine);
+
+  // Branches
+  pathData.branches.forEach(points => {
+    const branch = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+    branch.setAttribute("points", points);
+    branch.setAttribute("class", "bolt-branch");
+    g.appendChild(branch);
+  });
+
+  svg.appendChild(g);
+
+  // Effects
+  flash.classList.add("active");
+  document.body.classList.add("shake");
+
+  setTimeout(() => {
+    flash.classList.remove("active");
+    document.body.classList.remove("shake");
+    svg.removeChild(g);
+  }, 200);
+}
+
+function generateComplexPath(startX, startY, endY) {
+  let x = startX;
+  let y = startY;
+  let main = `${x},${y} `;
+  let branches = [];
+
+  while (y < endY) {
+    y += Math.random() * 40 + 10;
+    x += (Math.random() - 0.5) * 80;
+    main += `${x},${y} `;
+
+    if (Math.random() > 0.7) { // แตกกิ่ง
+      let bx = x;
+      let by = y;
+      let bPath = `${bx},${by} `;
+      for(let i=0; i<4; i++) {
+        by += 25;
+        bx += (Math.random() - 0.5) * 50;
+        bPath += `${bx},${by} `;
+      }
+      branches.push(bPath);
+    }
+  }
+  return { main, branches };
+}
+
+// ระบบ Loop สายฟ้าแบบถี่รัว
+function stormLoop() {
+  createStrike();
+  
+  // โอกาสเกิดสายฟ้าซ้อน (Double Strike)
+  if (Math.random() > 0.7) {
+    setTimeout(createStrike, 100);
+  }
+
+  // สุ่มเวลาถัดไป (300ms - 1500ms)
+  const nextStrike = Math.random() * 1200 + 300;
+  setTimeout(stormLoop, nextStrike);
+}
+
+function resetData(){
+  if(confirm('Reset all 13 teams?')){
+    localStorage.removeItem('thunder_league_13_v3');
+    init();
+  }
+}
+
+init();
+stormLoop();
+</script>
+
+</body>
+</html>
